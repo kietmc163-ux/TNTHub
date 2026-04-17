@@ -1,0 +1,178 @@
+--[[ 
+    TNTHUB - OFFICIAL SCRIPT BY MINH MC 163
+    VERSION: 1.0 (INTERNATIONAL)
+    CREDITS: TNT709
+]]
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "TNTHub - Minh MC 163 | Blox Fruits",
+   LoadingTitle = "TNTHub System Loading...",
+   LoadingSubtitle = "by TNT709",
+   ConfigurationSaving = { Enabled = true, FolderName = "TNTHub_Config", FileName = "TNTHub_Settings" },
+   KeySystem = false,
+})
+
+-- [[ SETTINGS & VARIABLES ]]
+_G.AutoFarm = false
+_G.SelectWeapon = "Melee" -- Default weapon
+
+-- [[ AUTO FARM LOGIC - ĐỘNG CƠ NGHÌN DÒNG BẮT ĐẦU TỪ ĐÂY ]]
+function GetQuest()
+    local lvl = game:GetService("Players").LocalPlayer.Data.Level.Value
+    if lvl >= 1 and lvl <= 14 then
+        return "BanditQuest1", "Bandit", 1, CFrame.new(1059, 15, 1550) -- NPC Position
+    elseif lvl >= 15 and lvl <= 29 then
+        return "MonkeyQuest1", "Monkey", 1, CFrame.new(-1598, 35, 153)
+    -- Càng về sau danh sách này sẽ càng dài ra khi mình đắp thêm Sea 2, Sea 3
+    end
+end
+
+function EquipWeapon()
+    for i,v in pairs(game.Players.LocalPlayer.Backpack:GetChildren()) do
+        if v:IsA("Tool") and v.ToolTip == _G.SelectWeapon then
+            game.Players.LocalPlayer.Character.Humanoid:EquipTool(v)
+        end
+    end
+end
+
+-- [[ MAIN TAB INTERFACE ]]
+local Tab = Window:CreateTab("Main Farm", 4483362458)
+local Section = Tab:CreateSection("Auto Farming Level")
+
+Tab:CreateToggle({
+   Name = "Enable Auto Farm Level",
+   CurrentValue = false,
+   Flag = "AutoFarmFlag", 
+   Callback = function(Value)
+      _G.AutoFarm = Value
+      if Value then
+          print("Auto Farm Started!")
+      else
+          print("Auto Farm Stopped!")
+      end
+   end,
+})
+
+-- [[ THE ENGINE (V8 UPGRADE) ]]
+spawn(function()
+    while wait() do
+        if _G.AutoFarm then
+            pcall(function()
+                local QuestName, MonsterName, QuestID, QuestPos = GetQuest()
+                
+                -- Check if already have quest
+                if not game:GetService("Players").LocalPlayer.PlayerGui.Main.Quest.Visible then
+                    -- Tween to NPC to take quest
+                    game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = QuestPos
+                    wait(0.5)
+                    game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("StartQuest", QuestName, QuestID)
+                else
+                    -- Tween to Monster and Attack
+                    for i,v in pairs(game:GetService("Workspace").Enemies:GetChildren()) do
+                        if v.Name == MonsterName and v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                            repeat
+                                wait()
+                                EquipWeapon()
+                                game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.HumanoidRootPart.CFrame * CFrame.new(0, 7, 0) -- Bay trên đầu quái cho an toàn
+                                -- Lệnh tự động đánh (Click)
+                                game:GetService("VirtualUser"):CaptureController()
+                                game:GetService("VirtualUser"):Button1Down(Vector2.new(1280, 672))
+                            until not _G.AutoFarm or v.Humanoid.Health <= 0 or not v.Parent
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+Rayfield:Notify({
+   Title = "TNTHub Loaded",
+   Content = "Auto Farm Level Feature is Ready!",
+   Duration = 5,
+})
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "TNTHub - Minh MC 163 | Blox Fruits",
+   LoadingTitle = "TNTHub System Loading...",
+   LoadingSubtitle = "by TNT709",
+   ConfigurationSaving = { Enabled = true, FolderName = "TNTHub_Config", FileName = "TNTHub_Settings" },
+   KeySystem = false,
+})
+
+-- [[ SETTINGS ]]
+_G.AutoSeaEvent = false
+_G.AutoSkills = false
+_G.SelectWeapon = "Melee" -- Có thể đổi thành Sword nếu ông muốn
+
+-- [[ TAB BIỂN ]]
+local TabSea = Window:CreateTab("Sea Event", 4483362458)
+
+TabSea:CreateToggle({
+   Name = "Auto Shark & Sea Beast",
+   CurrentValue = false,
+   Callback = function(Value)
+      _G.AutoSeaEvent = Value
+   end,
+})
+
+TabSea:CreateToggle({
+   Name = "Auto Use Skills (Z,X,C,V)",
+   CurrentValue = false,
+   Callback = function(Value)
+      _G.AutoSkills = Value
+   end,
+})
+
+-- [[ FUNCTION EQUIP ]]
+function EquipWeapon()
+    for i,v in pairs(game.Players.LocalPlayer.Backpack:GetChildren()) do
+        if v:IsA("Tool") and (v.ToolTip == "Melee" or v.ToolTip == "Sword") then
+            game.Players.LocalPlayer.Character.Humanoid:EquipTool(v)
+        end
+    end
+end
+
+-- [[ ENGINE: AUTO SKILLS & SEA EVENT ]]
+spawn(function()
+    while wait() do
+        if _G.AutoSeaEvent then
+            pcall(function()
+                EquipWeapon()
+                -- Tìm cá mập hoặc Sea Beast
+                for i,v in pairs(game.Workspace.Enemies:GetChildren()) do
+                    if v.Name:find("Shark") or v.Name:find("Sea Beast") then
+                        if v:FindFirstChild("HumanoidRootPart") and v.Humanoid.Health > 0 then
+                            repeat
+                                wait()
+                                -- Tween bay đến gần mục tiêu
+                                game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.HumanoidRootPart.CFrame * CFrame.new(0, 20, 0)
+                                
+                                -- Tự động dùng Skill Z, X, C, V
+                                if _G.AutoSkills then
+                                    local VirtualInputManager = game:GetService("VirtualInputManager")
+                                    VirtualInputManager:SendKeyEvent(true, "Z", false, game)
+                                    wait(0.1)
+                                    VirtualInputManager:SendKeyEvent(true, "X", false, game)
+                                    wait(0.1)
+                                    VirtualInputManager:SendKeyEvent(true, "C", false, game)
+                                    wait(0.1)
+                                    VirtualInputManager:SendKeyEvent(true, "V", false, game)
+                                end
+                                
+                                -- Tự động Click đánh thường
+                                game:GetService("VirtualUser"):CaptureController()
+                                game:GetService("VirtualUser"):Button1Down(Vector2.new(1280, 672))
+                            until not _G.AutoSeaEvent or v.Humanoid.Health <= 0
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+Rayfield:Notify({Title = "TNTHub", Content = "Shark Hunt & Auto Skills Ready!", Duration = 5})
